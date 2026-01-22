@@ -190,3 +190,62 @@ let () =
       st.step_cost
       st.to_node
   ) result.steps
+
+
+(* ---------- Run a slightly more complicated example ---------- *)
+
+let () =
+  let spec =
+    make_spec
+      ~alphabet:['a'; 'b'; 'c']
+      ~effects:["e"; "f"; "g"; "h"]
+      ~costs:[("e",1); ("f",3); ("g",10); ("h",2)]
+  in
+
+  (* Strategy with 4 nodes: 0=start, 1,2,3 *)
+  let strat : strategy =
+    {
+      start = 0;
+      nodes = [
+        { id = 0; transitions = [
+            { on_char='a'; emit="e"; goto=1 };
+            { on_char='b'; emit="f"; goto=2 };
+            { on_char='c'; emit="h"; goto=3 };
+          ]};
+
+        { id = 1; transitions = [
+            { on_char='a'; emit="e"; goto=1 };  
+            { on_char='b'; emit="g"; goto=3 };  
+            { on_char='c'; emit="h"; goto=2 };
+          ]};
+
+        { id = 2; transitions = [
+            { on_char='a'; emit="f"; goto=0 }; 
+            { on_char='b'; emit="e"; goto=2 };  
+            { on_char='c'; emit="g"; goto=1 };
+          ]};
+
+        { id = 3; transitions = [
+            { on_char='a'; emit="h"; goto=2 };
+            { on_char='b'; emit="f"; goto=0 };
+            { on_char='c'; emit="e"; goto=3 };  
+          ]};
+      ];
+    }
+  in
+
+  let input = "abccabacb" in
+
+  let r = simulate spec strat input in
+
+  (* Print summary *)
+  Printf.printf "input      = %s\n" input;
+  Printf.printf "effects    = %s\n" (String.concat "" r.effects);
+  Printf.printf "total_cost = %d\n" r.total_cost;
+  Printf.printf "final_node = %d\n\n" r.final_node;
+
+  (* Print per-step trace *)
+  List.iter (fun st ->
+    Printf.printf "node %d --(%c / %s, cost %d)--> node %d\n"
+      st.from_node st.input_char st.effect st.step_cost st.to_node
+  ) r.steps
