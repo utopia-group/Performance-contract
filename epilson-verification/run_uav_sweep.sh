@@ -1,0 +1,27 @@
+#!/bin/zsh
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ENGINE_SRC="$ROOT_DIR/robust_engine.ml"
+ENGINE_BIN="$ROOT_DIR/robust_engine"
+CONFIG_ROOT="$ROOT_DIR/uav_experiments/configs"
+RESULTS_CSV="$ROOT_DIR/uav_experiments/results.csv"
+
+if [[ ! -x "$ENGINE_BIN" || "$ENGINE_SRC" -nt "$ENGINE_BIN" ]]; then
+  ocamlc -o "$ENGINE_BIN" "$ENGINE_SRC"
+fi
+
+echo "config,delta,epsilon,m,result" > "$RESULTS_CSV"
+
+find "$CONFIG_ROOT" -type f -name '*.cfg' | sort | while IFS= read -r cfg; do
+  config_name="$(basename "$cfg")"
+  delta="$(awk -F '=' '/^[[:space:]]*delta[[:space:]]*=/{gsub(/[[:space:]]*/, "", $2); print $2}' "$cfg")"
+  epsilon="$(awk -F '=' '/^[[:space:]]*epsilon[[:space:]]*=/{gsub(/[[:space:]]*/, "", $2); print $2}' "$cfg")"
+  margin="$(awk -F '=' '/^[[:space:]]*m[[:space:]]*=/{gsub(/[[:space:]]*/, "", $2); print $2}' "$cfg")"
+  solver_output="$("$ENGINE_BIN" "$cfg" | z3 -in)"
+  result="$(printf '%s\n' "$solver_output" | awk 'NF { print $1; exit }')"
+  echo "$config_name,$delta,$epsilon,$margin,$result" >> "$RESULTS_CSV"
+done
+
+echo "Wrote $RESULTS_CSV"

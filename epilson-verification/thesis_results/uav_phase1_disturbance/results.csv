@@ -1,0 +1,9 @@
+config,delta,epsilon,m,result
+uav_delta_0.cfg,0,4,8,unsat
+uav_delta_10.cfg,10,4,8,unsat
+uav_delta_12.cfg,12,4,8,sat
+uav_delta_15.cfg,15,4,8,sat
+uav_delta_2.cfg,2,4,8,unsat
+uav_delta_4.cfg,4,4,8,unsat
+uav_delta_6.cfg,6,4,8,unsat
+uav_delta_8.cfg,8,4,8,unsat

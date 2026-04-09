@@ -1,0 +1,10 @@
+config,strategy_kind,delta_down,delta_up,epsilon,m,m_up,m_down,result
+uav_biased_eps4.cfg,biased_threshold,8,2,4,0,10,2,unsat
+uav_biased_eps6.cfg,biased_threshold,8,2,6,0,10,2,unsat
+uav_biased_eps8.cfg,biased_threshold,8,2,8,0,10,2,unsat
+uav_margin_eps4.cfg,threshold_margin,8,2,4,8,,,unsat
+uav_margin_eps6.cfg,threshold_margin,8,2,6,8,,,sat
+uav_margin_eps8.cfg,threshold_margin,8,2,8,8,,,sat
+uav_no_hold_eps4.cfg,threshold_no_hold,8,2,4,0,,,sat
+uav_no_hold_eps6.cfg,threshold_no_hold,8,2,6,0,,,sat
+uav_no_hold_eps8.cfg,threshold_no_hold,8,2,8,0,,,sat
